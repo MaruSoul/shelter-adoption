@@ -22,7 +22,7 @@ function volunteer(array $attributes = []): User
     return User::factory()->create($attributes);
 }
 
-/** Адреса англійської версії публічної сторінки: enRoute('animals.show', $animal) → /en/tvaryny/... */
+/** Адреса англійської версії публічної сторінки: enRoute('animals.show', $animal) → /en/pets/... */
 function enRoute(string $name, mixed $parameters = []): string
 {
     return app('url')->routeIn('en', $name, $parameters);

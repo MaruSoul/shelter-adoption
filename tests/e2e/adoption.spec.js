@@ -10,9 +10,9 @@ let animalName;
 test('гість фільтрує каталог, відкриває тварину й подає анкету', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'анкету подаємо один раз');
 
-    await page.goto('/tvaryny');
+    await page.goto('/pets');
     await page.getByRole('link', { name: 'Котики' }).first().click();
-    await expect(page).toHaveURL(/\/tvaryny\/cat/);
+    await expect(page).toHaveURL(/\/pets\/cat/);
     await page.getByLabel('Стерилізовані').check();
     await expect(page).toHaveURL(/sterilized=(1|true)/);
 
@@ -47,7 +47,7 @@ test('адміністратор проводить анкету до прила
     await page.getByLabel('Пароль').fill('admin-password');
     await page.getByRole('button', { name: 'Увійти' }).click();
 
-    await page.goto('/admin/ankety?email=' + encodeURIComponent(email));
+    await page.goto('/admin/applications?email=' + encodeURIComponent(email));
     await page.getByRole('link', { name: /Відкрити/ }).first().click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Тестова Людина');
     await expect(page.getByRole('link', { name: 'Написати в Telegram' })).toBeVisible();
@@ -72,7 +72,7 @@ test('прилаштована тварина більше не приймає �
 });
 
 test('каталог без горизонтальної прокрутки й доступний з клавіатури', async ({ page }) => {
-    await page.goto('/tvaryny');
+    await page.goto('/pets');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
 

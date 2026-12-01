@@ -21,34 +21,34 @@ use Illuminate\Support\Facades\Route;
  * Сторінки, які мають українську й англійську версії з окремими адресами:
  * українська – без префікса, англійська – з /en (назви маршрутів en.*).
  * Окремі адреси потрібні пошуковикам: так англійська версія теж потрапляє в пошук (теги hreflang).
- * Шаблонам нічого міняти не треба – route('animals.index') на англійській сторінці сам веде на /en/tvaryny.
+ * Шаблонам нічого міняти не треба – route('animals.index') на англійській сторінці сам веде на /en/pets.
  */
 $localizedPages = function () {
     Route::get('/', HomeController::class)->name('home');
 
-    Route::get('/tvaryny', AnimalCatalog::class)->name('animals.index');
-    // Розділ каталогу для виду (/tvaryny/cat): окрема сторінка зі своїм заголовком і SEO-текстом.
+    Route::get('/pets', AnimalCatalog::class)->name('animals.index');
+    // Розділ каталогу для виду (/pets/cat): окрема сторінка зі своїм заголовком і SEO-текстом.
     // Адреса тварини завжди закінчується її номером (leo-3), адреса виду – без цифр, тож вони не плутаються.
-    Route::get('/tvaryny/{speciesSlug}', AnimalCatalog::class)->where('speciesSlug', '[a-z]+(?:-[a-z]+)*')->name('animals.species');
-    Route::get('/tvaryny/{animal}', [AnimalController::class, 'show'])->name('animals.show');
-    Route::get('/tvaryny/{animal}/vzyaty-dodomu', AdoptionForm::class)->name('animals.adopt');
+    Route::get('/pets/{speciesSlug}', AnimalCatalog::class)->where('speciesSlug', '[a-z]+(?:-[a-z]+)*')->name('animals.species');
+    Route::get('/pets/{animal}', [AnimalController::class, 'show'])->name('animals.show');
+    Route::get('/pets/{animal}/adopt', AdoptionForm::class)->name('animals.adopt');
 
-    Route::get('/obrani', [FavoriteController::class, 'index'])->name('favorites.index');
+    Route::get('/favorites', [FavoriteController::class, 'index'])->name('favorites.index');
 
     Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
     Route::get('/blog/{post}', [BlogController::class, 'show'])->name('blog.show');
 
     Route::get('/help', HelpController::class)->name('help');
 
-    Route::view('/polityka-konfidentsiinosti', 'pages.privacy')->name('privacy');
+    Route::view('/privacy', 'pages.privacy')->name('privacy');
 };
 Route::group(['localized' => 'uk'], $localizedPages);
 Route::group(['localized' => 'en', 'prefix' => 'en', 'as' => 'en.'], $localizedPages);
 
-Route::get('/obrani/kartky', [FavoriteController::class, 'cards'])->name('favorites.cards')->middleware('throttle:60,1');
+Route::get('/favorites/cards', [FavoriteController::class, 'cards'])->name('favorites.cards')->middleware('throttle:60,1');
 Route::middleware('auth')->group(function () {
-    Route::post('/obrani/synkhronizuvaty', [FavoriteController::class, 'sync'])->name('favorites.sync');
-    Route::post('/obrani/{animalId}', [FavoriteController::class, 'toggle'])->whereNumber('animalId')->name('favorites.toggle')->middleware('throttle:120,1');
+    Route::post('/favorites/sync', [FavoriteController::class, 'sync'])->name('favorites.sync');
+    Route::post('/favorites/{animalId}', [FavoriteController::class, 'toggle'])->whereNumber('animalId')->name('favorites.toggle')->middleware('throttle:120,1');
 });
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
@@ -56,10 +56,10 @@ Route::get('/llms.txt', LlmsTxtController::class)->name('llms');
 
 // Перемикач мови для сторінок без окремих мовних адрес (кабінет, вхід): запамʼятовує вибір на рік
 // і повертає назад; якщо попередня сторінка має мовні версії – одразу на її відповідник
-Route::get('/mova/{locale}', function (string $locale) {
+Route::get('/lang/{locale}', function (string $locale) {
     abort_unless(in_array($locale, SetLocale::SUPPORTED, true), 404);
     $back = url()->previous();
-    if (! str_starts_with($back, url('/')) || str_contains($back, '/mova/')) {
+    if (! str_starts_with($back, url('/')) || str_contains($back, '/lang/')) {
         $back = route('home');
     }
     $route = LocaleUrls::routeForUrl($back);
@@ -74,19 +74,19 @@ Route::get('/mova/{locale}', function (string $locale) {
 Route::get('/robots.txt', fn () => response(implode("\n", [
     'User-agent: *',
     'Disallow: /admin',
-    'Disallow: /kabinet',
-    'Disallow: /mova/',
+    'Disallow: /account',
+    'Disallow: /lang/',
     '',
     'Sitemap: '.route('sitemap'),
 ])."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']))->name('robots');
 
 /* ---------- Кабінет користувача (волонтера) ---------- */
 
-Route::middleware(['auth', 'verified'])->prefix('kabinet')->name('cabinet')->group(function () {
+Route::middleware(['auth', 'verified'])->prefix('account')->name('cabinet')->group(function () {
     Route::get('/', Cabinet\Dashboard::class);
-    Route::get('/profil', Cabinet\Profile::class)->name('.profile');
-    Route::get('/tvaryny/nova', Cabinet\AnimalForm::class)->name('.animals.create');
-    Route::get('/tvaryny/{animal}/redaguvaty', Cabinet\AnimalForm::class)->name('.animals.edit');
+    Route::get('/profile', Cabinet\Profile::class)->name('.profile');
+    Route::get('/pets/new', Cabinet\AnimalForm::class)->name('.animals.create');
+    Route::get('/pets/{animal}/edit', Cabinet\AnimalForm::class)->name('.animals.edit');
 });
 
 /* ---------- Панель адміністратора притулку ---------- */
@@ -94,20 +94,20 @@ Route::middleware(['auth', 'verified'])->prefix('kabinet')->name('cabinet')->gro
 Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', Admin\Dashboard::class)->name('dashboard');
 
-    Route::get('/ankety', Admin\ApplicationIndex::class)->name('applications.index');
-    Route::get('/ankety/{application}', Admin\ApplicationShow::class)->name('applications.show');
+    Route::get('/applications', Admin\ApplicationIndex::class)->name('applications.index');
+    Route::get('/applications/{application}', Admin\ApplicationShow::class)->name('applications.show');
 
-    Route::get('/tvaryny', Admin\AnimalIndex::class)->name('animals.index');
-    Route::get('/tvaryny/nova', Admin\AnimalEditor::class)->name('animals.create');
-    Route::get('/tvaryny/{animal}', Admin\AnimalEditor::class)->name('animals.edit');
-    Route::get('/moderatsiia', Admin\ModerationQueue::class)->name('moderation');
+    Route::get('/pets', Admin\AnimalIndex::class)->name('animals.index');
+    Route::get('/pets/new', Admin\AnimalEditor::class)->name('animals.create');
+    Route::get('/pets/{animal}', Admin\AnimalEditor::class)->name('animals.edit');
+    Route::get('/moderation', Admin\ModerationQueue::class)->name('moderation');
 
-    Route::get('/statti', Admin\PostIndex::class)->name('posts.index');
-    Route::get('/statti/nova', Admin\PostEditor::class)->name('posts.create');
-    Route::get('/statti/{post}', Admin\PostEditor::class)->name('posts.edit');
+    Route::get('/posts', Admin\PostIndex::class)->name('posts.index');
+    Route::get('/posts/new', Admin\PostEditor::class)->name('posts.create');
+    Route::get('/posts/{post}', Admin\PostEditor::class)->name('posts.edit');
 
-    Route::get('/dovidnyky', Admin\Dictionaries::class)->name('dictionaries');
+    Route::get('/dictionaries', Admin\Dictionaries::class)->name('dictionaries');
     Route::get('/seo', Admin\Seo::class)->name('seo');
-    Route::get('/dopomoha', Admin\Donations::class)->name('donations');
-    Route::get('/nalashtuvannia', Admin\Settings::class)->name('settings');
+    Route::get('/donations', Admin\Donations::class)->name('donations');
+    Route::get('/settings', Admin\Settings::class)->name('settings');
 });

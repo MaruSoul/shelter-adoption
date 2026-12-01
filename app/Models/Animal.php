@@ -48,7 +48,7 @@ class Animal extends Model
 
     protected static function booted(): void
     {
-        // Людська адреса сторінки: /tvaryny/lira-42
+        // Людська адреса сторінки: /pets/lira-42
         static::created(function (Animal $animal) {
             $animal->slug = Str::slug(Str::ascii($animal->name)).'-'.$animal->id;
             $animal->saveQuietly();

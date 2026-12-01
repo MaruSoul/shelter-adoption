@@ -28,7 +28,7 @@ class Dictionaries extends Component
     public string $tab = 'species';
 
     /** Вид, породи якого показано на вкладці «Породи». */
-    #[Url(as: 'vyd')]
+    #[Url(as: 'species')]
     public ?int $speciesFilter = null;
 
     /** Запис, що редагується зараз: ['id' => …, поля…]. */

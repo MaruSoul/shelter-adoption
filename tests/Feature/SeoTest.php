@@ -16,22 +16,22 @@ it('Title, Description, H1 і SEO-текст із адмінки зʼявляю�
         ->set('form.title', 'Взяти кота з притулку в Одесі безкоштовно')
         ->set('form.description', 'Котики шукають дім.')
         ->set('form.h1', 'Котики, які чекають на вас')
-        ->set('form.text', "## Як узяти кота\n\nДивіться також [песиків](/tvaryny/dog).")
+        ->set('form.text', "## Як узяти кота\n\nДивіться також [песиків](/pets/dog).")
         ->call('save')->assertHasNoErrors();
 
-    $this->get('/tvaryny/cat')->assertOk()
+    $this->get('/pets/cat')->assertOk()
         ->assertSee('<title>Взяти кота з притулку в Одесі безкоштовно</title>', false)
         ->assertSee('<meta name="description" content="Котики шукають дім.">', false)
         ->assertSee('Котики, які чекають на вас')
         ->assertSee('<h2>Як узяти кота</h2>', false)
-        ->assertSee('<a href="/tvaryny/dog">песиків</a>', false);
+        ->assertSee('<a href="/pets/dog">песиків</a>', false);
 
     // Англійська версія без англійських SEO-текстів лишається з типовими заголовками, без українського тексту
-    $this->get('/en/tvaryny/cat')->assertOk()
+    $this->get('/en/pets/cat')->assertOk()
         ->assertSee('Cats looking for a home')
         ->assertDontSee('Взяти кота з притулку')->assertDontSee('Як узяти кота');
     // На вибірці з фільтрами SEO-текст не повторюється
-    $this->get('/tvaryny/cat?sterilized=1')->assertDontSee('Як узяти кота');
+    $this->get('/pets/cat?sterilized=1')->assertDontSee('Як узяти кота');
 });
 
 it('порожні SEO-поля не змінюють типового заголовка', function () {
@@ -67,5 +67,5 @@ it('віддає llms.txt зі списком розділів і статей',
     $this->get('/llms.txt')->assertOk()
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
         ->assertSee('## Каталог')
-        ->assertSee(url('/tvaryny/cat'));
+        ->assertSee(url('/pets/cat'));
 });

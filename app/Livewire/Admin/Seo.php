@@ -14,7 +14,7 @@ use Livewire\Component;
  */
 class Seo extends Component
 {
-    #[Url(as: 'storinka')]
+    #[Url(as: 'section')]
     public string $page = 'home';
 
     public array $form = [];

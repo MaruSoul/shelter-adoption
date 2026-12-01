@@ -30,8 +30,8 @@ export function setup() {
     // Слаги доступних тварин беремо з каталогу (3 сторінки по 12)
     const slugs = new Set();
     for (const page of [1, 2, 3]) {
-        const res = http.get(`${BASE}/tvaryny?page=${page}`);
-        for (const m of res.body.matchAll(/\/tvaryny\/([a-z0-9-]+-\d+)"/g)) slugs.add(m[1]);
+        const res = http.get(`${BASE}/pets?page=${page}`);
+        for (const m of res.body.matchAll(/\/pets\/([a-z0-9-]+-\d+)"/g)) slugs.add(m[1]);
     }
     return { slugs: [...slugs] };
 }
@@ -40,16 +40,16 @@ export function browse(data) {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     let res = http.get(`${BASE}/`, { tags: { name: 'home' } });
     check(res, { 'головна 200': (r) => r.status === 200 });
-    res = http.get(`${BASE}/tvaryny${pick(FILTERS)}`, { tags: { name: 'catalog' } });
+    res = http.get(`${BASE}/pets${pick(FILTERS)}`, { tags: { name: 'catalog' } });
     check(res, { 'каталог 200': (r) => r.status === 200 && r.body.includes('Знайдено') });
-    res = http.get(`${BASE}/tvaryny/${pick(data.slugs)}`, { tags: { name: 'animal' } });
+    res = http.get(`${BASE}/pets/${pick(data.slugs)}`, { tags: { name: 'animal' } });
     check(res, { 'тварина 200': (r) => r.status === 200 });
     sleep(THINK);
 }
 
 export function apply(data) {
     const slug = data.slugs[Math.floor(Math.random() * data.slugs.length)];
-    const page = http.get(`${BASE}/tvaryny/${slug}/vzyaty-dodomu`, { tags: { name: 'form' } });
+    const page = http.get(`${BASE}/pets/${slug}/adopt`, { tags: { name: 'form' } });
     if (!check(page, { 'форма 200': (r) => r.status === 200 })) return;
 
     const doc = parseHTML(page.body);

@@ -45,7 +45,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @auth
-        <meta name="favorites" content="{{ json_encode(auth()->user()->favorites()->pluck('animals.id')) }}" data-sync="{{ route('favorites.sync') }}" data-toggle="{{ url('/obrani') }}">
+        <meta name="favorites" content="{{ json_encode(auth()->user()->favorites()->pluck('animals.id')) }}" data-sync="{{ route('favorites.sync') }}" data-toggle="{{ url('/favorites') }}">
     @endauth
     {{ $head ?? '' }}
     <script>

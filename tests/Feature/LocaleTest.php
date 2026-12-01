@@ -19,7 +19,7 @@ it('типово показує сайт українською', function () {
 it('перемикач запамʼятовує англійську й веде на англійську версію тієї самої сторінки', function () {
     $this->from(route('animals.index').'?sterilized=1')
         ->get(route('locale.switch', 'en'))
-        ->assertRedirect('/en/tvaryny?sterilized=1')
+        ->assertRedirect('/en/pets?sterilized=1')
         ->assertCookie(SetLocale::COOKIE, 'en', false);
 });
 
@@ -27,8 +27,8 @@ it('мову публічної сторінки визначає адреса, 
     $animal = Animal::factory()->create();
 
     // Відкрита англійська сторінка запамʼятовує вибір для кабінету й входу
-    $this->get('/en/tvaryny')->assertSee('lang="en"', false)->assertCookie(SetLocale::COOKIE, 'en', false);
-    $this->withUnencryptedCookie(SetLocale::COOKIE, 'en')->get(url('/tvaryny/'.$animal->slug))
+    $this->get('/en/pets')->assertSee('lang="en"', false)->assertCookie(SetLocale::COOKIE, 'en', false);
+    $this->withUnencryptedCookie(SetLocale::COOKIE, 'en')->get(url('/pets/'.$animal->slug))
         ->assertSee('lang="uk"', false)->assertSee('Взяти додому');
 });
 
@@ -36,9 +36,9 @@ it('англійська сторінка веде на англійські а�
     $animal = Animal::factory()->create();
 
     $this->get(enRoute('animals.show', $animal))
-        ->assertSee('href="'.url('/en/tvaryny/'.$animal->slug.'/vzyaty-dodomu').'"', false)
-        ->assertSee('<link rel="alternate" hreflang="uk" href="'.url('/tvaryny/'.$animal->slug).'">', false)
-        ->assertSee('<link rel="alternate" hreflang="en" href="'.url('/en/tvaryny/'.$animal->slug).'">', false);
+        ->assertSee('href="'.url('/en/pets/'.$animal->slug.'/adopt').'"', false)
+        ->assertSee('<link rel="alternate" hreflang="uk" href="'.url('/pets/'.$animal->slug).'">', false)
+        ->assertSee('<link rel="alternate" hreflang="en" href="'.url('/en/pets/'.$animal->slug).'">', false);
     // Сторінки без мовних версій (вхід, кабінет) тегів hreflang не мають
     $this->get(route('login'))->assertDontSee('hreflang="en"', false);
 });
@@ -47,12 +47,12 @@ it('карта сайту містить обидві мовні версії', 
     $animal = Animal::factory()->create();
 
     $this->get(route('sitemap'))->assertOk()
-        ->assertSee('<loc>'.url('/en/tvaryny/'.$animal->slug).'</loc>', false)
-        ->assertSee('hreflang="uk" href="'.url('/tvaryny/'.$animal->slug).'"', false);
+        ->assertSee('<loc>'.url('/en/pets/'.$animal->slug).'</loc>', false)
+        ->assertSee('hreflang="uk" href="'.url('/pets/'.$animal->slug).'"', false);
 });
 
 it('не приймає непідтримувану мову', function () {
-    $this->get('/mova/de')->assertNotFound();
+    $this->get('/lang/de')->assertNotFound();
 });
 
 it('показує інтерфейс англійською, а населені пункти – латиницею', function () {

@@ -25,7 +25,7 @@ class AnimalCatalog extends Component
 {
     use WithPagination;
 
-    /** Вид задається адресою розділу (/tvaryny/cat), а не параметром: так у кожного виду своя сторінка для пошуку. */
+    /** Вид задається адресою розділу (/pets/cat), а не параметром: так у кожного виду своя сторінка для пошуку. */
     #[Locked]
     public string $species = '';
 

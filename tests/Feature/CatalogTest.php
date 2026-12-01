@@ -36,9 +36,9 @@ it('фільтрує за видом і віковою групою', function (
 it('кожен вид має окрему сторінку каталогу', function () {
     Animal::factory()->create(['name' => 'Кошеня', 'species_id' => Species::firstWhere('slug', 'cat')->id]);
 
-    $this->get('/tvaryny/cat')->assertOk()->assertSee('Котики шукають дім')->assertSee('Кошеня');
-    $this->get('/en/tvaryny/cat')->assertOk()->assertSee('Cats looking for a home');
-    $this->get('/tvaryny/kenguru')->assertNotFound();
+    $this->get('/pets/cat')->assertOk()->assertSee('Котики шукають дім')->assertSee('Кошеня');
+    $this->get('/en/pets/cat')->assertOk()->assertSee('Cats looking for a home');
+    $this->get('/pets/kenguru')->assertNotFound();
 });
 
 it('показує зрозуміле повідомлення для порожньої вибірки', function () {

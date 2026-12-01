@@ -3,8 +3,8 @@
 use App\Support\SimpleMarkup;
 
 it('робить посилання на сторінки сайту й зовнішні адреси', function () {
-    expect((string) SimpleMarkup::inline('Дивіться [наших котиків](/tvaryny/cat) і [фонд](https://example.org/help).'))
-        ->toContain('<a href="/tvaryny/cat">наших котиків</a>')
+    expect((string) SimpleMarkup::inline('Дивіться [наших котиків](/pets/cat) і [фонд](https://example.org/help).'))
+        ->toContain('<a href="/pets/cat">наших котиків</a>')
         ->toContain('<a href="https://example.org/help" rel="noopener" target="_blank">фонд</a>');
 });
 
@@ -29,7 +29,7 @@ it('розбирає заголовки, списки й абзаци SEO-тек
 });
 
 it('прибирає позначки для мета-опису', function () {
-    expect(SimpleMarkup::plain('Візьміть [кота](/tvaryny/cat) **сьогодні**'))->toBe('Візьміть кота сьогодні');
+    expect(SimpleMarkup::plain('Візьміть [кота](/pets/cat) **сьогодні**'))->toBe('Візьміть кота сьогодні');
 });
 
 it('не вважає адресу «//інший-сайт» внутрішнім посиланням', function () {

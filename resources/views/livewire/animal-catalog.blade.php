@@ -14,7 +14,7 @@
         <aside id="catalog-filters" aria-label="{{ __('Фільтри') }}" class="card p-6 flex-col gap-5 grow basis-64 lg:max-w-72 hidden lg:flex" x-bind:class="filtersOpen && 'max-lg:flex'">
             <fieldset class="flex flex-col gap-2">
                 <legend class="font-semibold mb-2">{{ __('Кого шукаєте') }}</legend>
-                {{-- Кожен вид – окрема сторінка каталогу (/tvaryny/cat) зі своїм заголовком; інші фільтри переносяться --}}
+                {{-- Кожен вид – окрема сторінка каталогу (/pets/cat) зі своїм заголовком; інші фільтри переносяться --}}
                 @php($keep = collect(request()->query())->except(['species', 'page', 'breed'])->all())
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('animals.index', $keep) }}" @if ($species === '') aria-current="page" @endif

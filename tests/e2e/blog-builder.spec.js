@@ -10,7 +10,7 @@ test('адміністратор збирає статтю з блоків і п
     await page.getByLabel('Пароль').fill('admin-password');
     await page.getByRole('button', { name: 'Увійти' }).click();
 
-    await page.goto('/admin/statti/nova');
+    await page.goto('/admin/posts/new');
     // Адреса сторінки формується з українського заголовка автоматично
     await page.getByLabel('Заголовок – українською').fill(`Перевірка конструктора ${Date.now()}`);
     await Promise.all([
