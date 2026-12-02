@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\ContactChannel;
+use App\Exceptions\AnimalUnavailableException;
 use App\Exceptions\DuplicateApplicationException;
 use App\Models\Animal;
 use App\Models\Region;
@@ -149,6 +150,12 @@ class AdoptionForm extends Component
                 'contact_channels' => array_values(array_unique($data['contact_channels'])),
                 'comment' => trim($data['comment']) ?: null,
             ], auth()->user(), request()->ip());
+        } catch (AnimalUnavailableException) {
+            // Тварину прилаштували, поки людина заповнювала анкету
+            $this->animal->refresh();
+            $this->addError('form', __('На жаль, :phrase. Подивіться інших тварин у каталозі.', ['phrase' => $this->animal->foundHomePhrase()]));
+
+            return;
         } catch (DuplicateApplicationException) {
             $this->addError('form', __('Ви вже надіслали анкету на :name з цієї адреси – вона в роботі. Ми обовʼязково звʼяжемося з вами.', ['name' => $this->animal->display_name]));
 

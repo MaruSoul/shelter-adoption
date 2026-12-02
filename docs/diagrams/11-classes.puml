@@ -77,7 +77,8 @@ class LinkApplicationsToVerifiedUser <<Listener>> {
 AdoptionForm --> SubmitAdoptionApplication
 ApplicationShow --> ApplicationWorkflow
 ApplicationWorkflow --> ApplicationStatus
-ApplicationWorkflow --> Animal
+ApplicationWorkflow --> Animal : lockForUpdate
+SubmitAdoptionApplication --> Animal : lockForUpdate
 PostEditor --> PostBlocks
 PostBlocks o--> "7" BlockType
 AbstractBlock ..|> BlockType
@@ -90,4 +91,7 @@ AnimalCatalog --> Animal
 Animal --> AgeGroup
 Animal --> AnimalStatus
 AnimalCatalog ..> AnimalPolicy
+AnimalStatus -[hidden]down-> PostEditor
+AgeGroup -[hidden]down-> Dictionaries
+LinkApplicationsToVerifiedUser -[hidden]down-> PostEditor
 @enduml

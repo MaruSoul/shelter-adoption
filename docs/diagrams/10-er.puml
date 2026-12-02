@@ -1,6 +1,7 @@
 @startuml
 !include _style.iuml
 hide circle
+skinparam defaultFontSize 14
 skinparam linetype ortho
 entity "species" as species {
   * id : bigint <<PK>>
@@ -129,4 +130,7 @@ animals ||--o{ fav
 cats ||--o{ posts
 users |o--o{ posts : author_id
 regions |o--o{ users
+breeds -[hidden]down-> settings
+settings -[hidden]down-> seo
+seo -[hidden]down-> don
 @enduml

@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\AnimalStatus;
 use App\Enums\ApplicationStatus;
+use App\Exceptions\AnimalUnavailableException;
 use App\Livewire\AdoptionForm;
 use App\Livewire\Cabinet\Dashboard;
 use App\Mail\ApplicationReceivedMail;
@@ -9,6 +11,7 @@ use App\Models\AdoptionApplication;
 use App\Models\Animal;
 use App\Models\Region;
 use App\Models\User;
+use App\Services\SubmitAdoptionApplication;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
@@ -61,6 +64,22 @@ it('лист адміністратору показує контакти окр
     $html = (new NewApplicationMail($application))->render();
 
     expect($html)->toMatch('/'.preg_quote(e($application->region->name), '/').'<br>\s*Телефон: \+380671234567<br>/u');
+});
+
+it('сервіс перечитує статус тварини під блокуванням і не приймає анкету на прилаштовану (D-22)', function () {
+    $animal = Animal::factory()->create();
+    $stale = Animal::query()->findOrFail($animal->id); // модель, завантажена ще до прилаштування
+    Animal::query()->whereKey($animal->id)->update(['status' => AnimalStatus::Adopted]);
+
+    expect(fn () => app(SubmitAdoptionApplication::class)->handle($stale, [
+        'name' => 'Олена',
+        'email' => 'olena@example.com',
+        'phone' => '+380671234567',
+        'region_id' => Region::query()->value('id'),
+        'contact_channels' => ['phone'],
+    ], null, '127.0.0.1'))->toThrow(AnimalUnavailableException::class);
+
+    expect(AdoptionApplication::query()->count())->toBe(0);
 });
 
 it('перевіряє обовʼязкові поля, формат телефону і згоду', function () {
