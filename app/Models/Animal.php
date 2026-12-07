@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AboutCounterKind;
 use App\Enums\AgeGroup;
 use App\Enums\AnimalSource;
 use App\Enums\AnimalStatus;
@@ -57,6 +58,11 @@ class Animal extends Model
         static::creating(function (Animal $animal) {
             $animal->slug ??= Str::uuid()->toString();
         });
+
+        // Лічильники сторінки «Про нас» рахують тварин за статусом: після змін перераховуємо
+        static::saved(fn (Animal $animal) => $animal->wasChanged(['status', 'source', 'created_by']) || $animal->wasRecentlyCreated
+            ? AboutCounterKind::forgetCache() : null);
+        static::deleted(fn () => AboutCounterKind::forgetCache());
     }
 
     public function getRouteKeyName(): string

@@ -28,6 +28,7 @@ class AdminNav extends Component
             ['admin.posts.index', 'Статті', null],
             ['admin.dictionaries', 'Довідники', null],
             ['admin.donations', 'Допомога', null],
+            ['admin.about', 'Про нас', null],
             ['admin.seo', 'SEO', null],
             ['admin.settings', 'Налаштування', null],
         ];
