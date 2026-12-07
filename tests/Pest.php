@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Database\Seeders\DictionarySeeder;
+use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -11,6 +12,12 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 pest()->extend(TestCase::class)->in('Unit');
+
+// Інтеграційні тести з кількома зʼєднаннями з БД: дані фіксуються, тому базу очищає truncate
+pest()->extend(TestCase::class)
+    ->use(DatabaseTruncation::class)
+    ->beforeEach(fn () => $this->seed(DictionarySeeder::class))
+    ->in('Integration');
 
 function admin(): User
 {

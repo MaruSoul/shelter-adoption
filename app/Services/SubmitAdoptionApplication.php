@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ApplicationStatus;
+use App\Exceptions\AnimalUnavailableException;
 use App\Exceptions\DuplicateApplicationException;
 use App\Mail\ApplicationReceivedMail;
 use App\Mail\NewApplicationMail;
@@ -20,6 +21,11 @@ use Illuminate\Support\Facades\Mail;
  *
  * Вхід: перевірені дані форми. Вихід: створена анкета зі статусом «Нова».
  * Обмеження: тварина має шукати дім; одна активна анкета з одного e-mail на тварину.
+ *
+ * Статус тварини перевіряється в транзакції під тим самим блокуванням рядка тварини
+ * (SELECT … FOR UPDATE), що й у ApplicationWorkflow::adopt(). Тому подання й прилаштування
+ * виконуються по черзі: анкета не з'явиться на тварину, яку щойно прилаштували, а анкету,
+ * подану до прилаштування, алгоритм прилаштування побачить і закриє.
  */
 class SubmitAdoptionApplication
 {
@@ -36,6 +42,12 @@ class SubmitAdoptionApplication
 
         try {
             $application = DB::transaction(function () use ($animal, $data, $user, $ip, $email) {
+                $locked = Animal::query()->lockForUpdate()->findOrFail($animal->id);
+
+                if (! $locked->acceptsApplications()) {
+                    throw new AnimalUnavailableException;
+                }
+
                 $application = new AdoptionApplication([
                     ...$data,
                     'email' => $email,
