@@ -93,6 +93,7 @@ docker compose exec app php artisan migrate --seed --force
 docker compose logs -f app                       # журнал застосунку
 docker compose exec app php artisan migrate:fresh --seed --force   # перестворити базу з демо-даними
 docker compose exec app php artisan db:seed --class=DemoTranslationsSeeder --force   # додати англійську до наявних демо-даних
+docker compose exec app php artisan db:seed --class=AboutDemoSeeder --force   # заповнити «Про нас» демо-даними на наявній базі
 docker compose down                              # зупинити
 docker compose down -v                           # зупинити й видалити дані (база, фото)
 ```
