@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AnimalController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\FavoriteController;
@@ -39,6 +40,7 @@ $localizedPages = function () {
     Route::get('/blog/{post}', [BlogController::class, 'show'])->name('blog.show');
 
     Route::get('/help', HelpController::class)->name('help');
+    Route::get('/about', AboutController::class)->name('about');
 
     Route::view('/privacy', 'pages.privacy')->name('privacy');
 };
@@ -109,5 +111,6 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
     Route::get('/dictionaries', Admin\Dictionaries::class)->name('dictionaries');
     Route::get('/seo', Admin\Seo::class)->name('seo');
     Route::get('/donations', Admin\Donations::class)->name('donations');
+    Route::get('/about', Admin\About::class)->name('about');
     Route::get('/settings', Admin\Settings::class)->name('settings');
 });

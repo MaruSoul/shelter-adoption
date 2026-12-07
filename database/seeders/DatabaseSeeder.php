@@ -2,10 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AboutCounterKind;
 use App\Enums\AnimalStatus;
 use App\Enums\ApplicationStatus;
 use App\Enums\DonationType;
 use App\Enums\PostStatus;
+use App\Models\AboutCounter;
 use App\Models\AdoptionApplication;
 use App\Models\Animal;
 use App\Models\ApplicationStatusChange;
@@ -48,6 +50,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->donationMethods();
+        $this->aboutPage();
 
         $admin = User::factory()->admin()->create([
             'name' => 'Адміністратор притулку',
@@ -213,6 +216,31 @@ class DatabaseSeeder extends Seeder
                 'type' => $type, 'position' => $i + 1, 'is_visible' => true,
                 'title' => $title, 'title_en' => $titleEn, 'note' => $note, 'note_en' => $noteEn,
                 'details' => $type->normalize($details),
+            ]);
+        }
+    }
+
+    /**
+     * Демо-вміст сторінки «Про нас»: текст і лічильники. Людей і партнерів не вигадуємо –
+     * їх притулок додає в панелі сам, а порожні розділи на сайті не показуються.
+     */
+    private function aboutPage(): void
+    {
+        ShelterSetting::query()->first()?->update([
+            'about_text' => "«Клуб хвостики» – невеликий притулок для котів і собак в Одесі. Ми забираємо тварин з вулиці, лікуємо, стерилізуємо й шукаємо їм родини.\n\nУсі тварини на сайті щеплені й мають ветеринарний паспорт. Перед тим як віддати друга додому, ми знайомимося з майбутніми господарями й лишаємося на звʼязку після прилаштування.",
+            'about_text_en' => "Club Khvostyky is a small cat and dog shelter in Odesa. We rescue animals from the street, treat and spay them, and look for their families.\n\nEvery animal on the site is vaccinated and has a vet passport. Before an animal goes home, we get to know the new owners and stay in touch after adoption.",
+        ]);
+
+        $counters = [
+            [AboutCounterKind::Adopted, 140, null, null],
+            [AboutCounterKind::Looking, 0, null, null],
+            [AboutCounterKind::Years, 2019, null, null],
+            [AboutCounterKind::Manual, 12, 'благодійних ярмарків провели', 'charity fairs held'],
+        ];
+        foreach ($counters as $i => [$kind, $value, $label, $labelEn]) {
+            AboutCounter::query()->create([
+                'kind' => $kind, 'value' => $value, 'label' => $label, 'label_en' => $labelEn,
+                'position' => $i + 1, 'is_visible' => true,
             ]);
         }
     }
